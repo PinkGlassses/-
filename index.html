@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Site Skeleton — Arrows & Navigation</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    width: 100%;
+    background: #000;
+    color: #fff;
+    font-family: monospace;
+  }
+
+  /* Игровое поле (заглушка) */
+  #ascii {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    white-space: pre;
+    display: block;
+    color: #222;
+    pointer-events: none; /* чтобы не мешать кликам по стрелкам */
+  }
+
+  /* Блок с навигацией (первый после игры) */
+  #nextSection {
+    min-height: 100vh;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 48px 16px;
+  }
+
+  .nav-wrap {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 22px;
+    border: 2px solid rgba(255,255,255,0.85);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: background-color .2s, color .2s, border-color .2s, transform .1s;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+  }
+  .nav-btn:active { transform: translateY(1px); }
+
+  /* Секции */
+  section {
+    min-height: 100vh;
+    background: #000;
+    padding: 60px 20px;
+  }
+  section h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+  section p {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto;
+    line-height: 1.5;
+    opacity: .8;
+  }
+
+  /* Стрелки */
+  .scroll-down, .scroll-up {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255,255,255,0.6);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgba(255,255,255,0.9);
+    font-size: 1.4rem;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 999999;
+    pointer-events: auto;
+    transition: border-color .3s, color .3s, opacity .2s, visibility .2s;
+    background-color: rgba(0,0,0,0.2);
+  }
+  .scroll-down:hover, .scroll-up:hover { border-color:#fff; color:#fff; }
+
+  .scroll-down { bottom: 40px; }
+  .scroll-up   { top:    40px; visibility: hidden; opacity: 0; } /* по умолчанию скрыта */
+
+#projects,
+#articles,
+#atlas,
+#biography {
+  padding-top: 80px;
+}
+
+
+#nextSection .nav-btn {
+  margin-top: 40px;
+}
+
+
+#nextSection .hero-nav-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 60px;
+  margin-top: 40px;
+}
+#nextSection .hero-nav-left,
+#nextSection .hero-nav-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+#nextSection .hero-nav-left,
+#nextSection .hero-nav-right {
+  margin-top: 300px; /* push buttons down to align with arrow */
+}
+
+
+#nextSection .nav-wrap {
+  margin-top: 470px;
+}
+
+
+#nextSection .nav-wrap {
+  display: flex;
+  justify-content: center;
+  gap: 200px; /* increased gap between left and right button groups */
+}
+
+
+#nextSection .nav-left,
+#nextSection .nav-right {
+  display: flex;
+  flex-direction: column;
+  gap: 2px; /* reduced gap between buttons within each group */
+}
+
+
+
+
+
+
+
+
+#nextSection .nav-left {
+  transform: translateX(100px); /* shift left block (Projects + Articles) right */
+}
+
+</style>
+</head>
+<body>
+
+<!-- Заглушка игрового поля -->
+<pre id="ascii"> </pre>
+
+<!-- Стрелка вверх -->
+<div class="scroll-up" id="scrollUpBtn"><span class="arrow">&#x21D1;</span></div>
+<!-- Стрелка вниз -->
+<div class="scroll-down" id="scrollDownBtn"><span class="arrow">&#x21D3;</span></div>
+
+<!-- Навигация и секции -->
+<div id="nextSection">
+  <div class="nav-wrap">
+    <a class="nav-btn" href="#projects">Projects</a>
+    <a class="nav-btn" href="#articles">Articles</a>
+    <a class="nav-btn" href="#biography">Biography</a>
+    <a class="nav-btn" href="#atlas">Atlas</a>
+  </div>
+</div>
+
+<section id="projects">
+  <h1>Projects</h1>
+  <p>Описание проектов...</p>
+</section>
+
+<section id="articles">
+  <h1>Articles</h1>
+  <p>Описание статей...</p>
+</section>
+
+<section id="biography">
+  <h1>Biography</h1>
+  <p>Описание биографии...</p>
+</section>
+
+<section id="atlas">
+  <h1>Atlas</h1>
+  <p>Описание атласа...</p>
+</section>
+
+
+<script>
+// ==== Robust arrows & nav script (cleaned) ====
+
+// Collect blocks (first content section + all subsequent sections)
+const blocks = Array.from(document.querySelectorAll('#nextSection, section'));
+const downBtn = document.getElementById('scrollDownBtn');
+const upBtn   = document.getElementById('scrollUpBtn');
+const navLinks = document.querySelectorAll('.nav-btn');
+
+// Determine current block by top edge of viewport
+function getCurrentIndex() {
+  const y = window.scrollY + 1;
+  let idx = 0;
+  for (let i = 0; i < blocks.length; i++) {
+    if (y >= blocks[i].offsetTop) idx = i; else break;
+  }
+  return idx;
+}
+
+
+// Active link highlight
+function highlightActiveLink() {
+  let current = '';
+  const topLine = window.scrollY + 100;
+  for (const sec of blocks) {
+    if (topLine >= sec.offsetTop) current = sec.id;
+  }
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}
+
+// Next/Prev block helpers (use center line)
+function getNextBlock() {
+  const center = window.scrollY + window.innerHeight / 2;
+  for (const el of blocks) {
+    if (el.offsetTop - 1 > center) return el;
+  }
+  return null;
+}
+function getPrevBlock() {
+  const center = window.scrollY + window.innerHeight / 2;
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    if (blocks[i].offsetTop + 1 < center) return blocks[i];
+  }
+  return null;
+}
+
+// Arrow visibility
+function updateArrows() {
+  const nextTop = document.getElementById('nextSection').offsetTop;
+  // Up: hidden only on hero
+  if (getCurrentIndex() > 0) {
+    upBtn.style.visibility = 'visible';
+    upBtn.style.opacity = '0.9';
+    upBtn.style.pointerEvents = 'auto';
+  } else {
+    upBtn.style.visibility = 'hidden';
+    upBtn.style.opacity = '0';
+    upBtn.style.pointerEvents = 'none';
+  }
+  // Down: hide if there's no next block
+  const hasNext = !!getNextBlock();
+  downBtn.style.visibility = hasNext ? 'visible' : 'hidden';
+  downBtn.style.opacity = hasNext ? '0.9' : '0';
+  downBtn.style.pointerEvents = hasNext ? 'auto' : 'none';
+}
+
+// Cross-browser smooth scroll
+function smoothScrollTo(el) {
+  if (!el) return;
+  try {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    const top = (el.getBoundingClientRect ? el.getBoundingClientRect().top : 0) + window.scrollY;
+    if ('scrollBehavior' in document.documentElement.style) {
+      window.scrollTo({ top });
+    } else {
+      window.scrollTo(0, top);
+    }
+  }
+}
+
+// Click handlers
+downBtn.addEventListener('click', () => {
+  const next = getNextBlock();
+  if (next) smoothScrollTo(next);
+});
+upBtn.addEventListener('click', () => {
+  const i = getCurrentIndex();
+  if (i > 0) smoothScrollTo(blocks[i - 1]);
+});
+// Scroll/resize/init
+window.addEventListener('scroll', () => {
+  updateArrows();
+  highlightActiveLink();
+}, { passive: true });
+window.addEventListener('resize', () => {
+  updateArrows();
+  highlightActiveLink();
+});
+document.addEventListener('DOMContentLoaded', () => {
+  updateArrows();
+  highlightActiveLink();
+});
+
+// ==== End cleaned script ====
+</script>
+
+
+</body>
+</html>
